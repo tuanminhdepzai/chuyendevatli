@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mô Phỏng Quang Phổ Vạch Nguyên Tử - Vật Lí 12</title>
+    <style>
+        :root {
+            --bg-main: #0b1120;
+            --bg-card: #1e293b;
+            --bg-panel: #0f172a;
+            --border: #334155;
+            --accent: #38bdf8;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-main);
+            color: var(--text-main);
+            padding: 18px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        header h1 {
+            font-size: 1.55rem;
+            color: var(--accent);
+            margin: 0 0 6px 0;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+
+        .card-header h2 {
+            font-size: 1.05rem;
+            margin: 0;
+            color: #e2e8f0;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        button {
+            background: #334155;
+            color: var(--text-main);
+            border: 1px solid #475569;
+            padding: 7px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background: #475569;
+            transform: translateY(-1px);
+        }
+
+        button.active {
+            background: #0284c7;
+            border-color: var(--accent);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+
+        .btn-red {
+            border-left: 4px solid #ef4444;
+        }
+
+        .btn-cyan {
+            border-left: 4px solid #06b6d4;
+        }
+
+        .btn-indigo {
+            border-left: 4px solid #6366f1;
+        }
+
+        .btn-violet {
+            border-left: 4px solid #a855f7;
+        }
+
+        canvas {
+            width: 100%;
+            background: #020617;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            display: block;
+        }
+
+        .photon-gun {
+            margin-top: 12px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .photon-gun-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.88rem;
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .btn-fire {
+            background: #f59e0b;
+            color: #0f172a;
+            border: none;
+            font-weight: 700;
+        }
+
+        .btn-fire:hover {
+            background: #fbbf24;
+        }
+
+        .spectrum-box {
+            grid-column: 1 / -1;
+        }
+
+        .info-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-panel);
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-top: 12px;
+            border-left: 4px solid var(--accent);
+            font-size: 0.94rem;
+        }
+
+        .highlight {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .formula-badge {
+            background: #1e293b;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            font-family: monospace;
+            font-size: 0.92rem;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>MÔ PHỎNG QUANG PHỔ VẠCH NGUYÊN TỬ HYDROGEN</h1>
+        <p>Chuyên đề Vật lí 12 — Bài 11: Trạng thái dừng, Tiên đề Bohr & Quang phổ vạch (Phát xạ / Hấp thụ)</p>
+    </header>
+
+    <div class="container">
+        <!-- CỘT 1: MÔ HÌNH QUỸ ĐẠO BOHR & SÚNG BẮN PHOTON -->
+        <div class="card">
+            <div class="card-header">
+                <h2>1. Mô hình Quỹ đạo Dừng (Bohr)</h2>
+                <span style="font-size: 0.82rem; color: var(--text-muted);">Bán kính: rₙ = n²·r₀</span>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-red" onclick="triggerBalmer(3, 2, 656, '#ff2a2a', 'Hα (Đỏ)')">n=3 → 2 (656
+                    nm)</button>
+                <button class="btn-cyan" onclick="triggerBalmer(4, 2, 486, '#00e5ff', 'Hβ (Lam)')">n=4 → 2 (486
+                    nm)</button>
+                <button class="btn-indigo" onclick="triggerBalmer(5, 2, 434, '#6366f1', 'Hγ (Chàm)')">n=5 → 2 (434
+                    nm)</button>
+                <button class="btn-violet" onclick="triggerBalmer(6, 2, 410, '#a855f7', 'Hδ (Tím)')">n=6 → 2 (410
+                    nm)</button>
+            </div>
+
+            <canvas id="bohrCanvas" width="540" height="310"></canvas>
+
+            <div class="photon-gun">
+                <div class="photon-gun-top">
+                    <span><strong>Thí nghiệm bắn Photon kích thích</strong> (Đang ở mức <span id="curLevelLabel"
+                            class="highlight">n=2 (L)</span>):</span>
+                    <span>Năng lượng ε = <strong id="photonEnergyVal" class="highlight">1.89 eV</strong> (<span
+                            id="photonLambdaVal">656 nm</span>)</span>
+                </div>
+                <div class="slider-row">
+                    <input type="range" id="energySlider" min="0.50" max="13.00" step="0.01" value="1.89"
+                        oninput="updateSliderUI()">
+                    <button class="btn-fire" onclick="fireCustomPhoton()">⚡ Bắn Photon</button>
+                </div>
+                <div style="margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap;">
+                    <span style="font-size: 0.8rem; color: var(--text-muted); align-self: center;">Mức khớp gợi
+                        ý:</span>
+                    <button class="btn-sm" onclick="setPresetEnergy(1.89)">1.89 eV (2→3)</button>
+                    <button class="btn-sm" onclick="setPresetEnergy(2.55)">2.55 eV (2→4)</button>
+                    <button class="btn-sm" onclick="setPresetEnergy(2.86)">2.86 eV (2→5)</button>
+                    <button class="btn-sm" onclick="setPresetEnergy(10.20)">10.20 eV (1→2)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CỘT 2: GIẢN ĐỒ MỨC NĂNG LƯỢNG -->
+        <div class="card">
+            <div class="card-header">
+                <h2>2. Giản đồ Mức Năng Lượng (Hình 11.4)</h2>
+                <button id="unitToggleBtn" class="btn-sm" onclick="toggleUnit()">Đơn vị: eV ⇄ Jun (J)</button>
+            </div>
+
+            <div class="btn-group">
+                <button id="modeEmit" class="active" onclick="setMode('emission')">Chế độ Phát xạ</button>
+                <button id="modeAbs" onclick="setMode('absorption')">Chế độ Hấp thụ</button>
+                <button id="modeCompare" onclick="setMode('compare')">So sánh song song (H.11.5)</button>
+                <button onclick="showAllFour()">Hiện đủ 4 vạch SGK</button>
+                <button onclick="resetAll()">Làm mới</button>
+            </div>
+
+            <canvas id="energyCanvas" width="520" height="415"></canvas>
+        </div>
+
+        <!-- KHUNG DƯỚI: MÁY QUANG PHỔ KẾ -->
+        <div class="card spectrum-box">
+            <div class="card-header">
+                <h2>3. Máy Quang Phổ Kế — Vùng ánh sáng nhìn thấy (380 nm – 760 nm)</h2>
+                <span id="modeBadge" style="font-size: 0.85rem; color: #38bdf8; font-weight: 600;">Chế độ: Quang phổ
+                    vạch phát xạ (Vạch màu trên nền tối)</span>
+            </div>
+
+            <canvas id="spectrumCanvas" width="1120" height="195"></canvas>
+
+            <div class="info-bar">
+                <span id="statusText">Hướng dẫn: Bấm chọn các bước nhảy màu ở trên hoặc bấm "So sánh song song (H.11.5)"
+                    để đối chiếu trực tiếp hai loại quang phổ.</span>
+                <span class="formula-badge">ε = hf = hc/λ = E<sub>cao</sub> − E<sub>thấp</sub></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const levels = [
+            { n: 1, name: 'K', E: -13.60, r: 24 },
+            { n: 2, name: 'L', E: -3.40, r: 48 },
+            { n: 3, name: 'M', E: -1.51, r: 72 },
+            { n: 4, name: 'N', E: -0.85, r: 96 },
+            { n: 5, name: 'O', E: -0.54, r: 120 },
+            { n: 6, name: 'P', E: -0.38, r: 144 }
+        ];
+
+        const balmerLines = [
+            { nHigh: 3, nLow: 2, lambda: 656, color: '#ff2a2a', label: 'Hα (Đỏ)' },
+            { nHigh: 4, nLow: 2, lambda: 486, color: '#00e5ff', label: 'Hβ (Lam)' },
+            { nHigh: 5, nLow: 2, lambda: 434, color: '#6366f1', label: 'Hγ (Chàm)' },
+            { nHigh: 6, nLow: 2, lambda: 410, color: '#a855f7', label: 'Hδ (Tím)' }
+        ];
+
+        let currentN = 2;
+        let angle = 0;
+        let mode = 'emission';
+        let unit = 'eV';
+        let capturedLines = [];
+        let activeJump = null;
+        let photonAnim = null;
+
+        const bohrCtx = document.getElementById('bohrCanvas').getContext('2d');
+        const energyCtx = document.getElementById('energyCanvas').getContext('2d');
+        const specCtx = document.getElementById('spectrumCanvas').getContext('2d');
+
+        function updateLevelIndicator() {
+            const lv = levels[currentN - 1];
+            document.getElementById('curLevelLabel').innerText = `n=${lv.n} (${lv.name})`;
+        }
+
+        function toggleUnit() {
+            unit = unit === 'eV' ? 'J' : 'eV';
+            document.getElementById('unitToggleBtn').innerText = unit === 'eV' ? 'Đơn vị: eV ⇄ Jun (J)' : 'Đơn vị: Jun (J) ⇄ eV';
+        }
+
+        function setMode(newMode) {
+            mode = newMode;
+            document.getElementById('modeEmit').classList.toggle('active', mode === 'emission');
+            document.getElementById('modeAbs').classList.toggle('active', mode === 'absorption');
+            document.getElementById('modeCompare').classList.toggle('active', mode === 'compare');
+
+            if (mode === 'emission') {
+                document.getElementById('modeBadge').innerText = 'Chế độ: Quang phổ vạch phát xạ (Vạch màu trên nền tối)';
+                document.getElementById('statusText').innerHTML = '<b>Quang phổ phát xạ:</b> Electron chuyển từ mức cao xuống mức thấp, phát ra photon tạo thành các vạch màu riêng lẻ.';
+            } else if (mode === 'absorption') {
+                document.getElementById('modeBadge').innerText = 'Chế độ: Quang phổ vạch hấp thụ (Vạch tối trên nền quang phổ liên tục)';
+                document.getElementById('statusText').innerHTML = '<b>Quang phổ hấp thụ:</b> Chiếu ánh sáng trắng qua đám khí, nguyên tử hấp thụ đúng các photon khớp mức năng lượng tạo vạch tối.';
+            } else {
+                if (capturedLines.length === 0) capturedLines = [...balmerLines];
+                document.getElementById('modeBadge').innerText = 'Chế độ: Đối chiếu song song Phát xạ (trên) & Hấp thụ (dưới)';
+                document.getElementById('statusText').innerHTML = '<b>So sánh trực diện (Hình 11.5 SGK):</b> Các vạch màu phát xạ ở dải trên nằm <b>trùng khít</b> vị trí với các vạch tối hấp thụ ở dải dưới.';
+            }
+        }
+
+        function showAllFour() {
+            capturedLines = [...balmerLines];
+            document.getElementById('statusText').innerHTML =
+                'Đã hiển thị đầy đủ <b>4 vạch quang phổ nhìn thấy</b> của Hydrogen (Hình 11.5 SGK): <b>410 nm, 434 nm, 486 nm, 656 nm</b>.';
+        }
+
+        function resetAll() {
+            capturedLines = [];
+            activeJump = null;
+            photonAnim = null;
+            currentN = 2;
+            updateLevelIndicator();
+            document.getElementById('statusText').innerText = 'Đã làm mới bàn thí nghiệm.';
+        }
+
+        function wavelengthToColor(lambda) {
+            if (lambda < 380) return '#94a3b8';
+            if (lambda < 425) return '#a855f7';
+            if (lambda < 455) return '#6366f1';
+            if (lambda < 500) return '#00e5ff';
+            if (lambda < 570) return '#22c55e';
+            if (lambda < 595) return '#eab308';
+            if (lambda < 620) return '#f97316';
+            if (lambda <= 760) return '#ff2a2a';
+            return '#94a3b8';
+        }
+
+        function updateSliderUI() {
+            const eVal = parseFloat(document.getElementById('energySlider').value);
+            const lambda = Math.round(1240 / eVal);
+            document.getElementById('photonEnergyVal').innerText = `${eVal.toFixed(2)} eV`;
+            document.getElementById('photonLambdaVal').innerText = `${lambda} nm`;
+        }
+
+        function setPresetEnergy(val) {
+            document.getElementById('energySlider').value = val;
+            updateSliderUI();
+        }
+
+        function fireCustomPhoton() {
+            const ePhoton = parseFloat(document.getElementById('energySlider').value);
+            const lambda = Math.round(1240 / ePhoton);
+            const color = wavelengthToColor(lambda);
+            const curE = levels[currentN - 1].E;
+
+            const matchedLevel = levels.find(lv => lv.n > currentN && Math.abs((lv.E - curE) - ePhoton) <= 0.03);
+
+            if (matchedLevel) {
+                const fromN = currentN;
+                const toN = matchedLevel.n;
+                photonAnim = { x: 20, y: 155, vx: 6, vy: 0, color, type: 'absorb', targetN: toN, passThrough: false };
+                activeJump = { from: fromN, to: toN, color, lambda, dE: ePhoton.toFixed(2) };
+                document.getElementById('statusText').innerHTML =
+                    `<span style="color:#4ade80;font-weight:bold;">✔ HẤP THỤ THÀNH CÔNG:</span> Photon ε = <b>${ePhoton.toFixed(2)} eV</b> khớp đúng hiệu E<sub>${toN}</sub> − E<sub>${fromN}</sub>. Electron nhảy từ <b>n=${fromN} → n=${toN}</b>!`;
+            } else {
+                photonAnim = { x: 20, y: 155, vx: 7, vy: 0, color, type: 'pass', passThrough: true };
+                document.getElementById('statusText').innerHTML =
+                    `<span style="color:#f87171;font-weight:bold;">✖ KHÔNG HẤP THỤ:</span> Photon ε = <b>${ePhoton.toFixed(2)} eV</b> không khớp hiệu năng lượng nào từ mức n=${currentN}. Photon bay xuyên qua nguyên tử!`;
+            }
+        }
+
+        function triggerBalmer(nHigh, nLow, lambda, color, label) {
+            const eHigh = levels[nHigh - 1].E;
+            const eLow = levels[nLow - 1].E;
+            const dE = (eHigh - eLow).toFixed(2);
+            const dEJoule = ((eHigh - eLow) * 1.6).toFixed(2);
+
+            if (mode === 'emission' || mode === 'compare') {
+                currentN = nHigh;
+                updateLevelIndicator();
+                setTimeout(() => {
+                    currentN = nLow;
+                    updateLevelIndicator();
+                    photonAnim = { x: 270, y: 155, vx: 5, vy: -1.4, color, type: 'emit' };
+                    if (!capturedLines.some(l => l.lambda === lambda)) {
+                        capturedLines.push({ lambda, color, label });
+                    }
+                }, 420);
+                activeJump = { from: nHigh, to: nLow, color, label, lambda, dE };
+                document.getElementById('statusText').innerHTML =
+                    `Phát xạ vạch <span class="highlight">${label}</span>: Chuyển từ <b>n=${nHigh} → n=${nLow}</b> | ΔE = <b>${dE} eV</b> (${dEJoule}·10⁻¹⁹ J) | λ = <b>${lambda} nm</b>`;
+            } else {
+                currentN = nLow;
+                updateLevelIndicator();
+                photonAnim = { x: 20, y: 155, vx: 6, vy: 0, color, type: 'absorb', targetN: nHigh };
+                activeJump = { from: nLow, to: nHigh, color, label, lambda, dE };
+                if (!capturedLines.some(l => l.lambda === lambda)) {
+                    capturedLines.push({ lambda, color, label });
+                }
+                document.getElementById('statusText').innerHTML =
+                    `Hấp thụ vạch <span class="highlight">${label}</span>: Hấp thụ photon <b>λ = ${lambda} nm</b> (ΔE = <b>${dE} eV</b>) để nhảy từ <b>n=${nLow} → n=${nHigh}</b>`;
+            }
+        }
+
+        function drawBohr() {
+            bohrCtx.clearRect(0, 0, 540, 310);
+            const cx = 270, cy = 155;
+
+            levels.forEach(lv => {
+                bohrCtx.beginPath();
+                bohrCtx.arc(cx, cy, lv.r, 0, Math.PI * 2);
+                bohrCtx.strokeStyle = lv.n === currentN ? '#38bdf8' : '#334155';
+                bohrCtx.lineWidth = lv.n === currentN ? 2.2 : 1;
+                bohrCtx.setLineDash(lv.n === currentN ? [] : [4, 4]);
+                bohrCtx.stroke();
+                bohrCtx.setLineDash([]);
+
+                bohrCtx.fillStyle = lv.n === currentN ? '#38bdf8' : '#64748b';
+                bohrCtx.font = 'bold 11px sans-serif';
+                bohrCtx.fillText(lv.name, cx + lv.r - 11, cy - 5);
+            });
+
+            bohrCtx.beginPath();
+            bohrCtx.arc(cx, cy, 8, 0, Math.PI * 2);
+            bohrCtx.fillStyle = '#ef4444';
+            bohrCtx.fill();
+            bohrCtx.fillStyle = '#fff';
+            bohrCtx.font = 'bold 11px sans-serif';
+            bohrCtx.fillText('+', cx - 3.5, cy + 4);
+
+            const curLv = levels[currentN - 1];
+            angle += 0.045 / Math.sqrt(currentN);
+            const ex = cx + curLv.r * Math.cos(angle);
+            const ey = cy + curLv.r * Math.sin(angle);
+
+            bohrCtx.beginPath();
+            bohrCtx.arc(ex, ey, 5.5, 0, Math.PI * 2);
+            bohrCtx.fillStyle = '#38bdf8';
+            bohrCtx.shadowColor = '#38bdf8';
+            bohrCtx.shadowBlur = 8;
+            bohrCtx.fill();
+            bohrCtx.shadowBlur = 0;
+
+            if (photonAnim) {
+                photonAnim.x += photonAnim.vx;
+                photonAnim.y += photonAnim.vy;
+                bohrCtx.beginPath();
+                for (let i = 0; i < 34; i++) {
+                    const px = photonAnim.x - i;
+                    const py = photonAnim.y + Math.sin(i * 0.55) * 6;
+                    if (i === 0) bohrCtx.moveTo(px, py);
+                    else bohrCtx.lineTo(px, py);
+                }
+                bohrCtx.strokeStyle = photonAnim.color;
+                bohrCtx.lineWidth = 2.8;
+                bohrCtx.stroke();
+
+                if (photonAnim.type === 'absorb' && photonAnim.x >= cx - curLv.r) {
+                    currentN = photonAnim.targetN;
+                    updateLevelIndicator();
+                    photonAnim = null;
+                } else if (photonAnim.x > 560) {
+                    photonAnim = null;
+                }
+            }
+        }
+
+        function drawEnergyDiagram() {
+            energyCtx.clearRect(0, 0, 520, 415);
+            const yMap = { 1: 375, 2: 225, 3: 140, 4: 92, 5: 60, 6: 36 };
+
+            energyCtx.beginPath();
+            energyCtx.moveTo(105, 18);
+            energyCtx.lineTo(105, 395);
+            energyCtx.strokeStyle = '#64748b';
+            energyCtx.lineWidth = 1.5;
+            energyCtx.stroke();
+
+            energyCtx.fillStyle = '#94a3b8';
+            energyCtx.font = 'bold 12px sans-serif';
+            energyCtx.fillText(unit === 'eV' ? 'E (eV)' : 'E (10⁻¹⁹ J)', 25, 22);
+            energyCtx.fillText('Mức', 445, 22);
+
+            levels.forEach(lv => {
+                const y = yMap[lv.n];
+                energyCtx.beginPath();
+                energyCtx.moveTo(115, y);
+                energyCtx.lineTo(430, y);
+                energyCtx.strokeStyle = lv.n === currentN ? '#38bdf8' : '#475569';
+                energyCtx.lineWidth = lv.n === currentN ? 2.5 : 1.5;
+                energyCtx.stroke();
+
+                const valText = unit === 'eV'
+                    ? `${lv.E.toFixed(2)}`
+                    : `${(lv.E * 1.6).toFixed(2)}`;
+
+                energyCtx.fillStyle = lv.n === currentN ? '#38bdf8' : '#cbd5e1';
+                energyCtx.font = '12px sans-serif';
+                energyCtx.fillText(valText, 32, y + 4);
+                energyCtx.fillText(`${lv.name} (n=${lv.n})`, 440, y + 4);
+            });
+
+            if (activeJump) {
+                const y1 = yMap[activeJump.from];
+                const y2 = yMap[activeJump.to];
+                const xPos = 180 + (Math.max(activeJump.from, activeJump.to) - 3) * 60;
+
+                energyCtx.beginPath();
+                energyCtx.moveTo(xPos, y1);
+                energyCtx.lineTo(xPos, y2);
+                energyCtx.strokeStyle = activeJump.color;
+                energyCtx.lineWidth = 3;
+                energyCtx.stroke();
+
+                const dir = y2 > y1 ? 1 : -1;
+                energyCtx.beginPath();
+                energyCtx.moveTo(xPos, y2);
+                energyCtx.lineTo(xPos - 5, y2 - 9 * dir);
+                energyCtx.lineTo(xPos + 5, y2 - 9 * dir);
+                energyCtx.closePath();
+                energyCtx.fillStyle = activeJump.color;
+                energyCtx.fill();
+            }
+        }
+
+        function drawRainbowBand(yTop, bandHeight, w) {
+            const grad = specCtx.createLinearGradient(25, 0, w - 25, 0);
+            grad.addColorStop(0.00, '#581c87');
+            grad.addColorStop(0.14, '#4338ca');
+            grad.addColorStop(0.28, '#0284c7');
+            grad.addColorStop(0.45, '#16a34a');
+            grad.addColorStop(0.60, '#eab308');
+            grad.addColorStop(0.74, '#ea580c');
+            grad.addColorStop(1.00, '#dc2626');
+            specCtx.fillStyle = grad;
+            specCtx.fillRect(25, yTop, w - 50, bandHeight);
+        }
+
+        function drawSpectrum() {
+            const w = 1120, h = 195;
+            specCtx.clearRect(0, 0, w, h);
+
+            if (mode === 'compare') {
+                // Dải trên: Phát xạ
+                specCtx.fillStyle = '#94a3b8';
+                specCtx.font = 'bold 11px sans-serif';
+                specCtx.fillText('a) QUANG PHỔ VẠCH PHÁT XẠ (Nền tối, vạch màu)', 25, 14);
+                specCtx.fillStyle = '#020617';
+                specCtx.fillRect(25, 20, w - 50, 52);
+                specCtx.strokeStyle = '#334155';
+                specCtx.strokeRect(25, 20, w - 50, 52);
+
+                // Dải dưới: Hấp thụ
+                specCtx.fillStyle = '#94a3b8';
+                specCtx.fillText('b) QUANG PHỔ VẠCH HẤP THỤ (Nền cầu vồng, vạch tối)', 25, 102);
+                drawRainbowBand(108, 52, w);
+                specCtx.strokeStyle = '#334155';
+                specCtx.strokeRect(25, 108, w - 50, 52);
+
+                capturedLines.forEach(line => {
+                    const ratio = (line.lambda - 380) / (760 - 380);
+                    const x = 25 + ratio * (w - 50);
+
+                    // Vạch phát xạ trên
+                    specCtx.fillStyle = line.color;
+                    specCtx.fillRect(x - 2, 20, 4, 52);
+
+                    // Đường nét đứt gióng thẳng hàng giữa 2 dải
+                    specCtx.beginPath();
+                    specCtx.setLineDash([3, 3]);
+                    specCtx.moveTo(x, 72);
+                    specCtx.lineTo(x, 108);
+                    specCtx.strokeStyle = '#64748b';
+                    specCtx.lineWidth = 1;
+                    specCtx.stroke();
+                    specCtx.setLineDash([]);
+
+                    // Vạch hấp thụ dưới
+                    specCtx.fillStyle = '#020617';
+                    specCtx.fillRect(x - 2, 108, 4, 52);
+
+                    // Nhãn bước sóng
+                    specCtx.fillStyle = '#f8fafc';
+                    specCtx.font = 'bold 12px sans-serif';
+                    specCtx.fillText(`${line.lambda}`, x - 11, 176);
+                });
+            } else {
+                const yTop = 26, bandH = 115;
+                if (mode === 'emission') {
+                    specCtx.fillStyle = '#020617';
+                    specCtx.fillRect(25, yTop, w - 50, bandH);
+                } else {
+                    drawRainbowBand(yTop, bandH, w);
+                }
+
+                specCtx.strokeStyle = '#334155';
+                specCtx.lineWidth = 1.5;
+                specCtx.strokeRect(25, yTop, w - 50, bandH);
+
+                capturedLines.forEach(line => {
+                    const ratio = (line.lambda - 380) / (760 - 380);
+                    const x = 25 + ratio * (w - 50);
+
+                    specCtx.fillStyle = mode === 'emission' ? line.color : '#020617';
+                    specCtx.fillRect(x - 2, yTop, 4, bandH);
+
+                    specCtx.fillStyle = '#f8fafc';
+                    specCtx.font = 'bold 12px sans-serif';
+                    specCtx.fillText(`${line.lambda}`, x - 11, yTop + bandH + 18);
+                });
+            }
+
+            specCtx.fillStyle = '#94a3b8';
+            specCtx.font = '11px sans-serif';
+            specCtx.fillText('380 nm (Tím)', 25, 190);
+            specCtx.fillText('Bước sóng λ (nm)', w / 2 - 45, 190);
+            specCtx.fillText('760 nm (Đỏ)', w - 90, 190);
+        }
+
+        function loop() {
+            drawBohr();
+            drawEnergyDiagram();
+            drawSpectrum();
+            requestAnimationFrame(loop);
+        }
+
+        updateLevelIndicator();
+        loop();
+    </script>
+</body>
+
+</html>

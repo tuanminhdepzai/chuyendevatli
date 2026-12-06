@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chuyên Đề Vật Lí 12 — Phòng Thí Nghiệm Mô Phỏng</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230284c7'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36' fill='white'%3E%E2%9A%9B%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-dark: #070d1a;
+      --bg-bar: #0f172a;
+      --bg-tab: #1e293b;
+      --bg-tab-hover: #283548;
+      --border: #283548;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.28);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --nav-height: 58px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      color: var(--text-main);
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Thanh điều hướng trên cùng */
+    .topbar {
+      height: var(--nav-height);
+      min-height: var(--nav-height);
+      background: linear-gradient(180deg, #111c33 0%, #0b1222 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 12px;
+      z-index: 20;
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.2px;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Nhóm 3 tab chức năng */
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-tab-hover);
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      color: #ffffff;
+      border-color: rgba(125, 211, 252, 0.45);
+      box-shadow: 0 2px 12px var(--accent-glow);
+    }
+
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: inherit;
+    }
+
+    /* Nút tiện ích bên phải */
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-tab);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--bg-tab-hover);
+      border-color: #475569;
+    }
+
+    /* Khung chứa 3 mô phỏng */
+    .stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: calc(100vh - var(--nav-height));
+      background: #020617;
+      overflow: hidden;
+    }
+
+    .sim-panel {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.2s ease;
+    }
+
+    .sim-panel.active {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 5;
+    }
+
+    .sim-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #020617;
+    }
+
+    /* Màn hình chờ tải mô phỏng */
+    .loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: #070d1a;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      z-index: 2;
+      transition: opacity 0.25s ease;
+    }
+
+    .loader.hidden {
+      display: none;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 3px solid rgba(56, 189, 248, 0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .brand-sub,
+      .action-label {
+        display: none;
+      }
+
+      .tab-btn {
+        padding: 7px 11px;
+        font-size: 0.82rem;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .brand {
+        display: none;
+      }
+
+      .topbar {
+        padding: 0 8px;
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <nav class="topbar" aria-label="Điều hướng mô phỏng Vật lí 12">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">⚛</div>
+        <div class="brand-text">
+          <span class="brand-title">Chuyên Đề Vật Lí 12</span>
+          <span class="brand-sub">Phòng Thí Nghiệm Mô Phỏng</span>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="quang-pho" title="Phím tắt: Alt + 1">
+          <span class="tab-badge">1</span>
+          <span>Quang phổ vạch Hydrogen</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="khuc-xa" title="Phím tắt: Alt + 2">
+          <span class="tab-badge">2</span>
+          <span>Khúc xạ ánh sáng &amp; Lăng kính</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="hydrogen" title="Phím tắt: Alt + 3">
+          <span class="tab-badge">3</span>
+          <span>Mô hình nguyên tử Hydrogen</span>
+        </button>
+      </div>
+
+      <div class="actions">
+        <button class="action-btn" id="reloadBtn" title="Tải lại mô phỏng đang mở">
+          <span>↻</span>
+          <span class="action-label">Làm mới</span>
+        </button>
+        <button class="action-btn" id="fullscreenBtn" title="Bật/tắt chế độ toàn màn hình">
+          <span id="fsIcon">⛶</span>
+          <span class="action-label" id="fsText">Toàn màn hình</span>
+        </button>
+      </div>
+    </nav>
+
+    <main class="stage">
+      <!-- Luồng 1: Quang phổ vạch nguyên tử Hydrogen -->
+      <section class="sim-panel active" id="panel-quang-pho" data-src="sims/quang-pho.html">
+        <div class="loader" id="loader-quang-pho">
+          <div class="spinner"></div>
+          <span>Đang tải mô phỏng Quang phổ vạch Hydrogen...</span>
+        </div>
+        <iframe class="sim-frame" id="frame-quang-pho" title="Mô phỏng Quang phổ vạch nguyên tử Hydrogen"></iframe>
+      </section>
+
+      <!-- Luồng 2: Khúc xạ ánh sáng & Lăng kính -->
+      <section class="sim-panel" id="panel-khuc-xa" data-src="sims/khuc-xa-anh-sang.html">
+        <div class="loader" id="loader-khuc-xa">
+          <div class="spinner"></div>
+          <span>Đang tải mô phỏng Khúc xạ ánh sáng &amp; Lăng kính...</span>
+        </div>
+        <iframe class="sim-frame" id="frame-khuc-xa" title="Mô phỏng Khúc xạ ánh sáng và Lăng kính"></iframe>
+      </section>
+
+      <!-- Luồng 3: Mô hình nguyên tử Hydrogen (Mức năng lượng) -->
+      <section class="sim-panel" id="panel-hydrogen" data-src="sims/mo-hinh-nguyen-tu-hydrogen.html">
+        <div class="loader" id="loader-hydrogen">
+          <div class="spinner"></div>
+          <span>Đang tải mô phỏng Mô hình nguyên tử Hydrogen...</span>
+        </div>
+        <iframe class="sim-frame" id="frame-hydrogen" title="Mô phỏng Mô hình nguyên tử Hydrogen"></iframe>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const TAB_KEYS = ['quang-pho', 'khuc-xa', 'hydrogen'];
+    const loadedTabs = new Set();
+    let activeTab = 'quang-pho';
+
+    const tabButtons = document.querySelectorAll('.tab-btn');
+
+    function ensureLoaded(tabKey) {
+      if (loadedTabs.has(tabKey)) return;
+      const panel = document.getElementById(`panel-${tabKey}`);
+      const frame = document.getElementById(`frame-${tabKey}`);
+      const loader = document.getElementById(`loader-${tabKey}`);
+      const src = panel.dataset.src;
+
+      loader.classList.remove('hidden');
+      frame.onload = () => {
+        loader.classList.add('hidden');
+        triggerIframeResize(frame);
+      };
+      frame.src = src;
+      loadedTabs.add(tabKey);
+    }
+
+    function triggerIframeResize(frame) {
+      try {
+        if (frame && frame.contentWindow) {
+          frame.contentWindow.dispatchEvent(new Event('resize'));
+        }
+      } catch (e) {
+        // Bỏ qua khi chạy ở chế độ file:// bị giới hạn cross-origin
+      }
+    }
+
+    function switchTab(tabKey, updateHash = true) {
+      if (!TAB_KEYS.includes(tabKey)) tabKey = 'quang-pho';
+      activeTab = tabKey;
+
+      tabButtons.forEach(btn => {
+        const isActive = btn.dataset.tab === tabKey;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', String(isActive));
+      });
+
+      TAB_KEYS.forEach(key => {
+        const panel = document.getElementById(`panel-${key}`);
+        panel.classList.toggle('active', key === tabKey);
+      });
+
+      ensureLoaded(tabKey);
+
+      const activeFrame = document.getElementById(`frame-${tabKey}`);
+      setTimeout(() => triggerIframeResize(activeFrame), 60);
+
+      if (updateHash && window.location.hash !== `#${tabKey}`) {
+        history.replaceState(null, '', `#${tabKey}`);
+      }
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Làm mới mô phỏng hiện tại
+    document.getElementById('reloadBtn').addEventListener('click', () => {
+      const panel = document.getElementById(`panel-${activeTab}`);
+      const frame = document.getElementById(`frame-${activeTab}`);
+      const loader = document.getElementById(`loader-${activeTab}`);
+      loader.classList.remove('hidden');
+      frame.onload = () => {
+        loader.classList.add('hidden');
+        triggerIframeResize(frame);
+      };
+      frame.src = panel.dataset.src;
+    });
+
+    // Chế độ toàn màn hình
+    const fsBtn = document.getElementById('fullscreenBtn');
+    const fsText = document.getElementById('fsText');
+    fsBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      fsText.textContent = document.fullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình';
+      const activeFrame = document.getElementById(`frame-${activeTab}`);
+      setTimeout(() => triggerIframeResize(activeFrame), 100);
+    });
+
+    // Phím tắt Alt+1, Alt+2, Alt+3
+    window.addEventListener('keydown', e => {
+      if (e.altKey && ['1', '2', '3'].includes(e.key)) {
+        e.preventDefault();
+        switchTab(TAB_KEYS[Number(e.key) - 1]);
+      }
+    });
+
+    // Đồng bộ khi đổi hash URL
+    window.addEventListener('hashchange', () => {
+      const hashKey = window.location.hash.replace('#', '');
+      if (TAB_KEYS.includes(hashKey) && hashKey !== activeTab) {
+        switchTab(hashKey, false);
+      }
+    });
+
+    // Khởi tạo theo URL hash hoặc mặc định tab 1
+    const initialHash = window.location.hash.replace('#', '');
+    switchTab(TAB_KEYS.includes(initialHash) ? initialHash : 'quang-pho', false);
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,13 @@
+# Saved browser resource folders
+*_files/
+
+# Original standalone files (integrated cleanly under sims/)
+QUANG PHỔ.html
+_Khúc xạ ánh sáng_.html
+_Mô hình nguyên tử Hydrogen_.html
+bohr.html
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
